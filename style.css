@@ -460,6 +460,7 @@ details:last-of-type {
 }
 
 summary {
+  cursor: pointer;
   list-style: none;
   display: flex;
   justify-content: space-between;
@@ -476,16 +477,18 @@ summary::-webkit-details-marker {
 summary::after {
   content: "+";
   font-weight: 400;
-  transition: transform .35s;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 
-details[open] summary::after {
+html:not(.js) details[open] summary::after,
+details.is-open summary::after {
   transform: rotate(45deg);
 }
 
 details p {
   max-width: 52ch;
-  margin: 0 0 1.8rem;
+  margin: 0;
+  padding-bottom: 1.8rem;
   color: rgba(10, 15, 44, .72);
   font-size: 1.1rem;
 }
@@ -565,13 +568,44 @@ button.orb {
 }
 
 .dlg[open] {
-  animation: muncul .4s cubic-bezier(.2, .8, .2, 1);
+  animation: muncul .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.dlg[open]::backdrop {
+  animation: pudar-masuk .45s ease;
+}
+
+.dlg.tutup {
+  animation: hilang .3s cubic-bezier(.4, 0, 1, 1) forwards;
+}
+
+.dlg.tutup::backdrop {
+  animation: pudar-keluar .3s ease forwards;
 }
 
 @keyframes muncul {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(.96);
+    transform: translateY(28px) scale(.96);
+  }
+}
+
+@keyframes hilang {
+  to {
+    opacity: 0;
+    transform: translateY(20px) scale(.97);
+  }
+}
+
+@keyframes pudar-masuk {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pudar-keluar {
+  to {
+    opacity: 0;
   }
 }
 
@@ -933,6 +967,10 @@ button.orb {
     animation: sheet .45s cubic-bezier(.2, .8, .2, 1);
   }
 
+  .dlg.tutup {
+    animation: sheet-keluar .32s cubic-bezier(.4, 0, 1, 1) forwards;
+  }
+
   .dlg-close {
     width: 2.75rem;
     height: 2.75rem;
@@ -972,6 +1010,12 @@ button.orb {
 
 @keyframes sheet {
   from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-keluar {
+  to {
     transform: translateY(100%);
   }
 }

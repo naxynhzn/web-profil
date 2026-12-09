@@ -99,17 +99,35 @@ document.querySelectorAll(".work, .skills, .services").forEach((el) => (io ? io.
 // Pop up (kursor kustom dimatikan selama pop up terbuka, lalu dikembalikan)
 const kursorAktif = body.classList.contains("has-cursor");
 function bukaDialog(d) {
+  d.classList.remove("tutup");
   cursor.classList.remove("big");
   prev.classList.remove("on");
   body.classList.remove("has-cursor");
   d.showModal();
 }
+function tutupHalus(d) {
+  if (!d.open || d.classList.contains("tutup")) return;
+  if (kurang) { d.close(); return; }
+  let selesai = false;
+  const akhir = () => {
+    if (selesai) return;
+    selesai = true;
+    d.removeEventListener("animationend", saatSelesai);
+    d.classList.remove("tutup");
+    d.close();
+  };
+  const saatSelesai = (e) => { if (e.target === d && !e.pseudoElement) akhir(); };
+  d.addEventListener("animationend", saatSelesai);
+  d.classList.add("tutup");
+  setTimeout(akhir, 450);
+}
 function aturDialog(d, tombolTutup) {
-  document.getElementById(tombolTutup).addEventListener("click", () => d.close());
+  document.getElementById(tombolTutup).addEventListener("click", () => tutupHalus(d));
   d.addEventListener("click", (e) => {
     const r = d.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tutupHalus(d);
   });
+  d.addEventListener("cancel", (e) => { e.preventDefault(); tutupHalus(d); });
   d.addEventListener("close", () => { if (kursorAktif) body.classList.add("has-cursor"); });
 }
 
@@ -150,6 +168,38 @@ baris.forEach((a, i) => a.addEventListener("click", (e) => {
 el("pjPrev").addEventListener("click", () => isiProyek(aktif - 1));
 el("pjNext").addEventListener("click", () => isiProyek(aktif + 1));
 aturDialog(pj, "closeProject");
+
+// Layanan: buka dan tutup dengan animasi halus
+document.querySelectorAll(".services details").forEach((d) => {
+  const sum = d.querySelector("summary"), isi = d.querySelector("p");
+  let target = d.open, anim = null, animIsi = null;
+  d.classList.toggle("is-open", target);
+  const tinggi = (buka) => { const s = d.open; d.open = buka; const h = d.offsetHeight; d.open = s; return h; };
+  sum.addEventListener("click", (e) => {
+    e.preventDefault();
+    target = !target;
+    d.classList.toggle("is-open", target);
+    if (kurang) { d.open = target; return; }
+    const buka = target;
+    const awal = d.offsetHeight;
+    if (anim) { anim.onfinish = null; anim.cancel(); animIsi.cancel(); }
+    const akhir = tinggi(buka);
+    d.open = true;
+    d.style.overflow = "hidden";
+    const opsi = { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
+    anim = d.animate({ height: [awal + "px", akhir + "px"] }, opsi);
+    animIsi = isi.animate(
+      buka ? { opacity: [0, 1], transform: ["translateY(-10px)", "none"] } : { opacity: [1, 0] },
+      { duration: 360, easing: "ease", fill: "forwards" }
+    );
+    anim.onfinish = () => {
+      d.open = buka;
+      d.style.overflow = "";
+      anim.cancel(); animIsi.cancel();
+      anim = animIsi = null;
+    };
+  });
+});
 
 // Jam lokal (WIB) dan tahun
 const clock = document.getElementById("clock");
