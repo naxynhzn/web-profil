@@ -4,18 +4,26 @@ const kurang = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 if (kurang) root.classList.add("reduce");
 
+// Loader lalu animasi pembuka
 setTimeout(() => body.classList.add("ready"), kurang ? 0 : 1300);
 
+// Menu mobile
 const menuBtn = document.getElementById("menuBtn"), menu = document.getElementById("menu");
+const tutupMenu = () => {
+  menu.classList.remove("open"); body.classList.remove("menu-open");
+  menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu";
+};
 menuBtn.addEventListener("click", () => {
   const o = menu.classList.toggle("open");
+  body.classList.toggle("menu-open", o);
   menuBtn.setAttribute("aria-expanded", String(o));
   menuBtn.textContent = o ? "Tutup" : "Menu";
 });
-menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
-  menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu";
-}));
+menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", tutupMenu));
+addEventListener("resize", () => { if (innerWidth > 760) tutupMenu(); });
 
+
+// Kursor kustom, preview proyek, tombol magnet
 const cursor = document.getElementById("cursor"), cText = document.getElementById("cursorText");
 const prev = document.getElementById("preview"), pText = document.getElementById("previewText");
 let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, px = mx, py = my;
@@ -44,6 +52,7 @@ if (mouse && !kurang) {
   });
 }
 
+// Teks yang menyala kata demi kata saat di-scroll
 const words = document.getElementById("words");
 const teks = words.textContent.trim().split(/\s+/);
 words.innerHTML = teks.map((t) => '<span class="w">' + t + "</span>").join(" ");
@@ -54,10 +63,12 @@ const nyalakan = () => {
   ws.forEach((w, i) => { w.style.opacity = 0.16 + 0.84 * Math.min(1, Math.max(0, p * ws.length * 1.15 - i)); });
 };
 
+// Pita berjalan: kecepatan mengikuti scroll
 const track = document.getElementById("track");
 track.innerHTML += track.innerHTML + track.innerHTML + track.innerHTML;
 let tx = 0, lastY = scrollY, vel = 0;
 
+// Satu loop animasi untuk semua efek
 function loop() {
   const dy = scrollY - lastY; lastY = scrollY;
   vel += (dy - vel) * 0.1;
@@ -79,11 +90,13 @@ function loop() {
 if (kurang) ws.forEach((w) => (w.style.opacity = 1));
 requestAnimationFrame(loop);
 
+// Muncul saat scroll
 const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: 0.08 }) : null;
 document.querySelectorAll(".work, .skills, .services").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
 
+// Pop up (kursor kustom dimatikan selama pop up terbuka, lalu dikembalikan)
 const kursorAktif = body.classList.contains("has-cursor");
 function bukaDialog(d) {
   cursor.classList.remove("big");
@@ -100,10 +113,12 @@ function aturDialog(d, tombolTutup) {
   d.addEventListener("close", () => { if (kursorAktif) body.classList.add("has-cursor"); });
 }
 
+// Pop up kontak
 const dlg = document.getElementById("contactDialog");
 document.getElementById("openContact").addEventListener("click", () => bukaDialog(dlg));
 aturDialog(dlg, "closeContact");
 
+// Pop up proyek
 const pj = document.getElementById("projectDialog");
 const baris = [...document.querySelectorAll("#rows a")];
 let aktif = 0;
@@ -136,6 +151,7 @@ el("pjPrev").addEventListener("click", () => isiProyek(aktif - 1));
 el("pjNext").addEventListener("click", () => isiProyek(aktif + 1));
 aturDialog(pj, "closeProject");
 
+// Jam lokal (WIB) dan tahun
 const clock = document.getElementById("clock");
 const tick = () => { clock.textContent = "WIB " + new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).replace(".", ":"); };
 tick(); setInterval(tick, 30000);
