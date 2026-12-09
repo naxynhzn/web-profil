@@ -1,0 +1,142 @@
+const root = document.documentElement, body = document.body;
+root.classList.add("js");
+const kurang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+if (kurang) root.classList.add("reduce");
+
+setTimeout(() => body.classList.add("ready"), kurang ? 0 : 1300);
+
+const menuBtn = document.getElementById("menuBtn"), menu = document.getElementById("menu");
+menuBtn.addEventListener("click", () => {
+  const o = menu.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(o));
+  menuBtn.textContent = o ? "Tutup" : "Menu";
+});
+menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+  menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu";
+}));
+
+const cursor = document.getElementById("cursor"), cText = document.getElementById("cursorText");
+const prev = document.getElementById("preview"), pText = document.getElementById("previewText");
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, px = mx, py = my;
+if (mouse && !kurang) {
+  body.classList.add("has-cursor");
+  addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; });
+  document.querySelectorAll("[data-cursor]").forEach((el) => {
+    el.addEventListener("pointerenter", () => { cText.textContent = el.dataset.cursor; cursor.classList.add("big"); });
+    el.addEventListener("pointerleave", () => cursor.classList.remove("big"));
+  });
+  document.querySelectorAll("#rows a").forEach((a) => {
+    a.addEventListener("pointerenter", () => {
+      prev.style.backgroundColor = a.dataset.c;
+      prev.style.backgroundImage = a.dataset.img ? "url(" + a.dataset.img + ")" : "none";
+      pText.textContent = a.dataset.img ? "" : a.dataset.t;
+      prev.classList.add("on");
+    });
+    a.addEventListener("pointerleave", () => prev.classList.remove("on"));
+  });
+  document.querySelectorAll(".mag").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = "translate(" + (e.clientX - r.left - r.width / 2) * 0.3 + "px," + (e.clientY - r.top - r.height / 2) * 0.3 + "px)";
+    });
+    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+  });
+}
+
+const words = document.getElementById("words");
+const teks = words.textContent.trim().split(/\s+/);
+words.innerHTML = teks.map((t) => '<span class="w">' + t + "</span>").join(" ");
+const ws = words.querySelectorAll(".w");
+const nyalakan = () => {
+  const r = words.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.3)));
+  ws.forEach((w, i) => { w.style.opacity = 0.16 + 0.84 * Math.min(1, Math.max(0, p * ws.length * 1.15 - i)); });
+};
+
+const track = document.getElementById("track");
+track.innerHTML += track.innerHTML + track.innerHTML + track.innerHTML;
+let tx = 0, lastY = scrollY, vel = 0;
+
+function loop() {
+  const dy = scrollY - lastY; lastY = scrollY;
+  vel += (dy - vel) * 0.1;
+  if (!kurang) {
+    tx -= 0.6 + Math.abs(vel) * 0.5;
+    const half = track.scrollWidth / 2;
+    if (-tx >= half) tx += half;
+    track.style.transform = "translateX(" + tx + "px)";
+    if (mouse) {
+      cx += (mx - cx) * 0.22; cy += (my - cy) * 0.22;
+      px += (mx - px) * 0.12; py += (my - py) * 0.12;
+      cursor.style.transform = "translate(" + cx + "px," + cy + "px)";
+      prev.style.transform = "translate(" + (px + 28) + "px," + (py - 140) + "px)";
+    }
+  }
+  if (!kurang) nyalakan();
+  requestAnimationFrame(loop);
+}
+if (kurang) ws.forEach((w) => (w.style.opacity = 1));
+requestAnimationFrame(loop);
+
+const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: 0.08 }) : null;
+document.querySelectorAll(".work, .skills, .services").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
+
+const kursorAktif = body.classList.contains("has-cursor");
+function bukaDialog(d) {
+  cursor.classList.remove("big");
+  prev.classList.remove("on");
+  body.classList.remove("has-cursor");
+  d.showModal();
+}
+function aturDialog(d, tombolTutup) {
+  document.getElementById(tombolTutup).addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => {
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+  d.addEventListener("close", () => { if (kursorAktif) body.classList.add("has-cursor"); });
+}
+
+const dlg = document.getElementById("contactDialog");
+document.getElementById("openContact").addEventListener("click", () => bukaDialog(dlg));
+aturDialog(dlg, "closeContact");
+
+const pj = document.getElementById("projectDialog");
+const baris = [...document.querySelectorAll("#rows a")];
+let aktif = 0;
+const el = (id) => document.getElementById(id);
+function isiProyek(i) {
+  aktif = (i + baris.length) % baris.length;
+  const a = baris[aktif], d = a.dataset;
+  const media = el("pjMedia");
+  media.style.backgroundColor = d.c;
+  media.style.backgroundImage = d.img ? "url(" + d.img + ")" : "none";
+  el("pjMediaText").textContent = d.img ? "" : d.t;
+  const sel = a.querySelectorAll("span");
+  el("pjMeta").textContent = sel[1].textContent + " \u00b7 " + sel[2].textContent;
+  el("pjTitle").textContent = d.t;
+  el("pjDesc").textContent = d.desc || "";
+  el("pjTags").innerHTML = (d.tech || "").split(",").filter(Boolean).map((t) => "<li>" + t.trim() + "</li>").join("");
+  [["pjDemo", d.demo], ["pjCode", d.code]].forEach(([id, url]) => {
+    const link = el(id), ada = url && url !== "#";
+    link.hidden = !ada;
+    if (ada) link.href = url;
+  });
+  el("pjCount").textContent = (aktif + 1) + " / " + baris.length;
+}
+baris.forEach((a, i) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  isiProyek(i);
+  bukaDialog(pj);
+}));
+el("pjPrev").addEventListener("click", () => isiProyek(aktif - 1));
+el("pjNext").addEventListener("click", () => isiProyek(aktif + 1));
+aturDialog(pj, "closeProject");
+
+const clock = document.getElementById("clock");
+const tick = () => { clock.textContent = "WIB " + new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).replace(".", ":"); };
+tick(); setInterval(tick, 30000);
+document.getElementById("year").textContent = new Date().getFullYear();
