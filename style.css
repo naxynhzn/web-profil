@@ -336,9 +336,9 @@ body::after {
 
 .words {
   margin: 0;
-  max-width: 24ch;
-  font: 700 clamp(1.8rem, 5vw, 4.4rem)/1.12 var(--display);
-  letter-spacing: -.035em;
+  max-width: 32ch;
+  font: 700 clamp(1.4rem, 3.4vw, 3rem)/1.18 var(--display);
+  letter-spacing: -.03em;
 }
 
 .words .w {
@@ -998,8 +998,8 @@ button.orb {
     font-size: 10vw;
   }
 
-  .words {
-    font-size: 1.7rem;
+    .words {
+    font-size: 1.4rem;
   }
 
   .orb {
