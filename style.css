@@ -496,21 +496,23 @@ details p {
   color: var(--paper);
   padding: clamp(5rem, 12vw, 10rem) var(--pad);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 3rem;
+  gap: clamp(1rem, 4vw, 3rem);
   border-radius: 36px 36px 0 0;
 }
 
 .big {
-  font-size: clamp(2.8rem, 10vw, 9.5rem);
-  line-height: .92;
-  letter-spacing: -.05em;
-  max-width: 14ch;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: clamp(1.6rem, 6.2vw, 6.5rem);
+  line-height: .98;
+  letter-spacing: -.04em;
 }
 
 .orb {
+  flex: none;
   display: grid;
   place-items: center;
   width: clamp(9rem, 16vw, 12.5rem);
@@ -820,6 +822,16 @@ button.orb {
   .contact {
     border-radius: 28px 28px 0 0;
   }
+
+  .hero {
+    min-height: auto;
+    justify-content: flex-start;
+    padding-top: 8rem;
+  }
+
+  .marquee {
+    margin-top: 3rem;
+  }
 }
 
 @media (max-width: 760px) {
@@ -837,7 +849,9 @@ button.orb {
   .menu {
     position: fixed;
     inset: 0;
-    background: var(--ink);
+    background: rgba(10, 15, 44, .72);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -882,10 +896,6 @@ button.orb {
   .srow h3 {
     padding-top: 0;
   }
-
-  .contact {
-    gap: 2rem;
-  }
 }
 
 @media (max-width: 600px) {
@@ -896,6 +906,11 @@ button.orb {
 
   .rows .name {
     grid-column: 1 / -1;
+  }
+
+  .orb {
+    width: 7.5rem;
+    font-size: 1rem;
   }
 
   .dlg {
@@ -950,7 +965,8 @@ button.orb {
   }
 
   .orb {
-    width: 9rem;
+    width: 6.6rem;
+    font-size: .9rem;
   }
 }
 
